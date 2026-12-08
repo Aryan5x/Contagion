@@ -19,7 +19,8 @@ import { COLORS } from '../theme'
 
 const TOC = [
   ['fundamentals', 'Graph fundamentals'],
-  ['adjacency', 'Adjacency matrix'],
+  // Not "adjacency": ad-blocker filters can hide elements whose id starts with "ad".
+  ['matrix', 'Adjacency matrix'],
   ['centrality', 'Degree centrality'],
   ['connectivity', 'Connectivity and components'],
   ['traversal', 'BFS and DFS'],
@@ -188,7 +189,7 @@ export function Concepts() {
           />
 
           <Concept
-            id="adjacency"
+            id="matrix"
             title="Adjacency matrix"
             definition={<p>A square table with one row and one column per vertex. The entry in row i and column j is 1 if i and j are connected and 0 otherwise. For an undirected graph the matrix is symmetric, and the diagonal is 0 because there are no self-loops.</p>}
             math={
