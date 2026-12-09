@@ -6,6 +6,7 @@
 
 An interactive simulator for a Discrete Mathematical Structures project. A stochastic SIR epidemic runs on random, small-world and scale-free contact graphs, and vaccination, social distancing, isolation and contact tracing are tested on the same network.
 
+[![CI](https://github.com/Aryan5x/Contagion/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Aryan5x/Contagion/actions/workflows/ci.yml)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)
@@ -200,6 +201,16 @@ The test suite checks the model's rules directly, for example:
 - CSV exports are correctly quoted and match the simulation
 
 The live page also shows `S + I + R = N` and an "invariants hold" check, computed from the current state.
+
+### Continuous integration
+
+Every push and pull request runs the [CI workflow](.github/workflows/ci.yml) on GitHub Actions. It installs dependencies with `npm ci` (with npm's cache keyed on `package-lock.json`), then runs the type check, the full test suite and the production build on Node.js 22, 24 and 26. The workflow has read-only permissions and does not deploy; deployment stays with Vercel. A failing test or type error marks the run as failed, and test failures are annotated on the pull request.
+
+To run the same checks locally:
+
+```bash
+npm ci && npm run typecheck && npm test && npm run build
+```
 
 ## The mathematics
 
