@@ -1,0 +1,58 @@
+name: CI
+
+# Runs the engine, graph-algorithm, tracing, narrative and exporter tests, the TypeScript check and the
+# production build on every push and pull request. Deployment is handled separately by Vercel; this
+# workflow only verifies the code and never deploys or writes to the repository.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Read-only token: the workflow checks out code and nothing else.
+permissions:
+  contents: read
+
+# A newer push to the same pull request supersedes the older run. Runs on branches are kept, so every
+# commit on main keeps its own result.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  verify:
+    name: Test, typecheck and build (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # Report every Node version's result even if one fails.
+      fail-fast: false
+      matrix:
+        # The supported LTS lines. Vitest 5 needs Node ^22.12, ^24 or >=26.
+        node: [22, 24, 26]
+
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js ${{ matrix.node }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          # package.json has no packageManager field, so automatic caching would not switch on;
+          # cache npm's download cache explicitly, keyed on package-lock.json.
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
